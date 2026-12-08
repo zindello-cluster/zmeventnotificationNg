@@ -1,0 +1,48 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate opens a pull request for each new release of anything pinned here, which the owner merges (R5). The shared preset applies (zindello-cluster/cluster-platform: renovate/preset.json); this file holds only what's particular to this repo. Our fork: only our own files are looked at, alert-rules/ (the image's Dockerfile and the ZoneMinder image CI tests on) and our workflows; upstream's files stay as upstream has them (ALERT-RULES.md).",
+  "includePaths": [
+    "alert-rules/**",
+    ".github/workflows/alert-rules-*.yml"
+  ],
+  "customManagers": [
+    {
+      "description": "The ZoneMinder image CI tests our event server in, by tag and digest on its own in alert-rules/ZONEMINDER_IMAGE (written by alert-rules/sync.sh; the image zindello-cluster/zoneminder is built on).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^alert-rules/ZONEMINDER_IMAGE$/"
+      ],
+      "matchStrings": [
+        "^(?<depName>ghcr\\.io/zoneminder/zoneminder):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "ZoneMinder's images are rebuilt every day under the same tag (zmdockerfiles: a daily schedule, for Debian's security fixes), so a digest-only change comes at most once a month, as one pull request (cluster-docs T110), as in the zoneminder fork, so the two stay on the same image.",
+      "matchPackageNames": [
+        "ghcr.io/zoneminder/zoneminder"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "groupName": "ZoneMinder images' monthly rebuild",
+      "schedule": [
+        "* 0-5 1 * *"
+      ]
+    },
+    {
+      "description": "A new ZoneMinder release is taken with alert-rules/sync.sh, which moves ZONEMINDER_IMAGE and UPSTREAM_RELEASE together once zindello-cluster/zoneminder is on that release (ALERT-RULES.md, \"A new upstream release\"). Renovate doesn't move the tag on its own.",
+      "matchPackageNames": [
+        "ghcr.io/zoneminder/zoneminder"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "enabled": false
+    }
+  ]
+}
