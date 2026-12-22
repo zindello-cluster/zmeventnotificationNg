@@ -5,7 +5,7 @@
 # BusyBox is here only for `cp`: an init container copies /event-server into a volume, which
 # ZoneMinder's container mounts over /usr/bin/zmeventnotification.pl and
 # /usr/share/perl5/ZmEventNotification. Pinned by digest; it moves by pull request.
-FROM docker.io/library/busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+FROM docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
 
 # files/ is written by CI (alert-rules/export.sh): bin/zmeventnotification.pl and
 # perl5/ZmEventNotification/*.pm from this branch, the release set in Version.pm as upstream's
